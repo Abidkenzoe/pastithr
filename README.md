@@ -78,8 +78,8 @@ RPC and contains no secret.
   English captions burned in, no voiceover. The problem, the encoded
   regulation, screenshots of the real live status page and its testnet
   transaction table, the honest labels, and the mainnet next step.
-  Caption script in `demo/pastithr-demo-captions.txt`. Local file for now,
-  not hosted yet.
+  Caption script in `demo/pastithr-demo-captions.txt`.
+  [Watch it](https://cdn.jsdelivr.net/gh/Abidkenzoe/pastithr@71442b77283832fc69e0ee6c6b693377d1181aa6/demo/pastithr-demo.mp4).
 
 Testnet XLM stands in for rupiah in the demo; real THR must be paid
 in rupiah (Pasal 6), so mainnet means an IDR anchor asset. Not legal
