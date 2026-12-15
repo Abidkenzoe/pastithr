@@ -1,0 +1,73 @@
+PastiTHR — demo video captions (English, burned in, no voiceover)
+90 seconds, 1920x1080. Screenshots are the real live status page and its
+testnet transaction table; no number is a mockup.
+
+[00:00-00:05] PastiTHR · Soroban · Stellar testnet
+The holiday allowance, accrued in the open.
+A live testnet demo of Indonesia's mandatory THR, encoded as a vault
+nobody can claw back. Stellar Hacks: Full Orbit.
+
+[00:05-00:13] The problem
+THR is owed by law. Too often, it arrives late — or not at all.
+Indonesia's religious-holiday allowance must be paid before the holiday,
+yet some employers reach that week without the cash and the worker finds
+out at H-7. PastiTHR fills the vault during the year, in public.
+
+[00:13-00:23] Permenaker 6/2016 · read from the primary text
+The law, encoded:
+- 12+ months: one month's wage. 1 to under 12 months: pro-rata, months / 12.
+- Paid in full by H-7 — and the claim window opens then.
+- Late? A 5% fine on the TOTAL THR, paid separately to worker welfare.
+- PKWTT ending from 30 days before the holiday keeps that year's THR;
+  PKWT is explicitly outside that protection.
+- No admin, no clawback: vault money can only leave to its worker.
+
+[00:23-00:30] The real status page: live testnet RPC reads, no baked-in
+balances, no wallet.
+(Screenshot: 3 vaults on-chain, 300 XLM owed by the formula, 270 deposited,
+240 claimed by the worker, 6 XLM late fine to welfare.)
+
+[00:30-00:37] Vault 0 · on time — 120 XLM, claimed at H-7
+12 calendar months of service. Entitlement 120, deposited 120, claimed
+120 XLM. Funded in three deposits of 40. No fine: funding, not claiming,
+is what is timed.
+
+[00:37-00:45] Vault 1 · still accruing — closed until 17 Jan 2027
+6 months, so pro-rata: 60 XLM owed. 30 deposited, 30 still missing,
+0 claimed. An early claim was refused: ClaimNotOpen. Simulation only —
+no transaction, so no hash.
+
+[00:45-00:53] Vault 2 · late, fine paid — the fine is its own obligation
+120 entitled, 120 deposited, 120 claimed XLM. Partial claim of 70,
+top-up of 50, remainder claimed. 6 XLM fine — 5% of the total — paid to
+worker welfare. Never taken out of the worker's money.
+
+[00:53-01:00] Every step on testnet: deploy, deposits, and the H-7 claim —
+hashes included.
+(Screenshot: transaction table, WASM upload through the vault 0 claim.)
+
+[01:00-01:07] The refusal has no hash, honestly. The late fine does:
+db76bfc1...
+(Screenshot: transaction table, the ClaimNotOpen refusal through the fine
+payment.)
+
+[01:07-01:14] Code quality — 21 contract tests pass
+Calendar months with end-of-month and leap-year edges, not 30-day blocks.
+Termination at 31 / 30 / 1 days, PKWT, shortfall, late top-up, wrong
+parties. Real Stellar Asset Contract balances move in tests; checked
+arithmetic throughout. One contract, many vaults. A zero-dependency page
+reads the public status view.
+
+[01:14-01:22] Honest labels — what this demo is not
+The calendar is compressed: three vaults, three moments of a year.
+Testnet XLM stands in for rupiah; real THR must be paid in rupiah.
+The contract cannot verify real-world inputs; forfeited deposits stay
+locked. Not legal advice. Not audited.
+
+[01:22-01:30] Why Stellar · the honest next step
+Anyone can verify. Nobody can claw back.
+Soroban makes the terms public and immutable; the worker needs no wallet
+just to check. Mainnet means rupiah via an IDR anchor or stablecoin —
+plus labour counsel, an audit, and a dispute-aware release.
+Live on Stellar testnet:
+CA54DRCZMREJCZBLKV5HAWEUAJPRJP2PY4WG6XPCMLISGH4MZN34YUDD

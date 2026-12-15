@@ -1,0 +1,9 @@
+/target
+**/test_snapshots
+.stellar
+.env
+.env.*
+*.pem
+*.key
+__pycache__/
+*.pyc

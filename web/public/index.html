@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PastiTHR — holiday allowance, accrued in the open</title>
+<meta name="description" content="A Soroban vault for Indonesia's mandatory THR holiday allowance: funded during the year, verifiable by the worker, with no admin and no clawback. Live read-only status from Stellar testnet.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">PastiTHR · Soroban · Stellar testnet</p>
+      <h1>The holiday allowance,<br>accrued in the open.</h1>
+      <p class="lede"><strong>THR</strong> (<em>tunjangan hari raya</em>) is Indonesia's
+      legally mandatory religious-holiday allowance — owed to every worker before
+      their holiday, and every year some employers reach that week without the cash.</p>
+      <p class="lede">PastiTHR turns the obligation into a vault that fills up during
+      the year. The contract computes what the law owes, the worker can verify the
+      balance at any moment, and <strong>there is no admin and no clawback</strong>:
+      money in a vault can only ever leave to its worker.</p>
+    </div>
+    <aside class="chain-card" aria-label="Live chain status">
+      <p class="chain-head"><span class="dot" id="live-dot"></span><span id="live-label">Reading the chain…</span></p>
+      <dl>
+        <dt>Contract</dt>
+        <dd class="mono break"><a id="contract-link" href="https://lab.stellar.org/r/testnet/contract/CA54DRCZMREJCZBLKV5HAWEUAJPRJP2PY4WG6XPCMLISGH4MZN34YUDD">CA54DRCZMREJCZBLKV5HAWEUAJPRJP2PY4WG6XPCMLISGH4MZN34YUDD</a></dd>
+        <dt>Ledger</dt><dd id="ledger">—</dd>
+        <dt>Read how</dt>
+        <dd>Unsigned <span class="mono">simulateTransaction</span> of the public
+        <span class="mono">status(vault_id)</span> view, against the official testnet RPC.
+        No wallet, no key, nothing submitted.</dd>
+      </dl>
+      <button id="refresh" type="button">Re-read the chain</button>
+    </aside>
+  </div>
+  <div class="wrap"><ul class="totals" id="totals" aria-label="Totals across all vaults"></ul></div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="vaults-h">
+    <div class="section-head">
+      <h2 id="vaults-h">Three vaults, live from the ledger</h2>
+      <p>Every number below was just read from the contract — none of it is written
+      into this page. The scenario names are the demo's; the state is the chain's.
+      The demo calendar is compressed: three vaults created the same day stand in
+      for three moments of a real year, and their holiday dates were chosen
+      relative to the demo day, not taken from a religious calendar.</p>
+    </div>
+    <div id="vaults" class="vaults"><p class="muted">Simulating <span class="mono">status(0…2)</span> on testnet…</p></div>
+  </section>
+
+  <section aria-labelledby="law-h">
+    <div class="section-head">
+      <h2 id="law-h">The law, encoded — Permenaker 6/2016</h2>
+      <p>Read from the primary text of Indonesia's Minister of Manpower regulation
+      No. 6 of 2016, not from a summary. That reading changed the contract three
+      times: the fine is on the total, the fine is not the worker's, and fixed-term
+      workers are outside the termination protection.</p>
+    </div>
+    <div class="formula">
+      <div><span class="formula-when">12+ months of service</span><span class="formula-what">1 × monthly wage</span></div>
+      <div><span class="formula-when">1 to under 12 months</span><span class="formula-what">months ÷ 12 × monthly wage</span></div>
+      <div><span class="formula-when">Under 1 month</span><span class="formula-what">nothing owed — vault refused</span></div>
+      <p>Calendar months, not 30-day blocks: 31 January completes a month on
+      28/29 February, leap years included. Divisions round up, so integer token
+      units never pay below the formula. <span class="muted">(Pasal 2–3)</span></p>
+    </div>
+    <div class="rules">
+      <article>
+        <h3>Paid by H-7</h3>
+        <p>THR is due in full at the latest seven days before the worker's holiday.
+        The claim opens at the start of H-7; the employer gets that whole day, and
+        lateness is timed on <em>funding</em> — a worker who simply has not claimed
+        yet does not make the employer late. <span class="muted">(Pasal 5(4))</span></p>
+      </article>
+      <article>
+        <h3>5% of the total, paid separately</h3>
+        <p>The late fine is 5% of the <em>total</em> THR that had to be paid, not of
+        the missing part. It appears on-chain as its own obligation, topping up the
+        vault does not erase it, and it is paid to a worker-welfare address named at
+        creation — never taken out of the worker's money.
+        <span class="muted">(Pasal 10)</span></p>
+      </article>
+      <article>
+        <h3>PKWTT is not PKWT</h3>
+        <p>A permanent (PKWTT) worker whose employment ends from 30 days before the
+        holiday keeps that year's THR, and the claim opens at once. A fixed-term
+        (PKWT) contract ending before the holiday is explicitly outside that
+        protection — so the employment kind is part of every vault, and a
+        termination needs both signatures, because one the employer could declare
+        alone would be a button for erasing entitlements.
+        <span class="muted">(Pasal 7)</span></p>
+      </article>
+      <article>
+        <h3>No way back out</h3>
+        <p>No admin, no withdraw, no refund, no pause, no upgrade. Deposits are
+        capped at the entitlement so an overpayment is refused instead of trapped,
+        and a partial claim against an underfunded vault never locks the remainder.
+        The honest price: forfeited deposits stay locked, and a production version
+        needs a dispute-aware release designed with labour counsel.</p>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="tx-h">
+    <div class="section-head">
+      <h2 id="tx-h">The demo, transaction by transaction</h2>
+      <p>Run on testnet on 15 December 2026. Fifteen transactions on-chain and one
+      refusal: the early claim was rejected by the contract in simulation
+      (<span class="mono">ClaimNotOpen</span>), so no transaction was sent and there
+      is deliberately no hash for it. Termination is not in the live demo, because
+      it needs both parties on one transaction; it is covered by the contract tests.</p>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Step</th><th>Result</th><th>Transaction</th></tr></thead>
+        <tbody id="transactions"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="honest" aria-labelledby="honest-h">
+    <h2 id="honest-h">Honest labels</h2>
+    <ul>
+      <li><strong>Testnet XLM stands in for rupiah.</strong> Real THR must be paid in
+      rupiah (Pasal 6), so mainnet means an IDR anchor asset, not XLM.</li>
+      <li><strong>The demo calendar is compressed</strong> and its dates are not a
+      real religious calendar. Holiday dates are entered at creation; there is no oracle.</li>
+      <li><strong>The contract cannot see the real world.</strong> Wage, start date and
+      holiday are inputs. Immutability and dual signatures make them hard to fudge
+      quietly; they do not make them true.</li>
+      <li><strong>Not legal advice, not audited.</strong> An engineering reading of
+      Permenaker 6/2016, built solo for Stellar Hacks: Full Orbit.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>PastiTHR · read-only status page · <span id="fetched">not read yet</span></p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
