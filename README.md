@@ -5,7 +5,7 @@ cannot vanish before the holiday.**
 
 | Try it | |
 | --- | --- |
-| **Live demo** | https://abidkenzoe.github.io/pastithr/ — no install, no wallet: your browser reads the three testnet vaults straight from the official Stellar RPC, and the THR calculator runs the contract's own formula in rupiah. *(Goes live when GitHub Pages is enabled from `docs/`; until then `node web/serve.mjs` serves the identical page locally.)* |
+| **Live demo** | https://abidkenzoe.github.io/pastithr/ — no install, no wallet: your browser reads the three testnet vaults straight from the official Stellar RPC, and the THR calculator runs the contract's own formula in rupiah. |
 | **Contract** | [`CA54DRCZMREJCZBLKV5HAWEUAJPRJP2PY4WG6XPCMLISGH4MZN34YUDD`](https://lab.stellar.org/r/testnet/contract/CA54DRCZMREJCZBLKV5HAWEUAJPRJP2PY4WG6XPCMLISGH4MZN34YUDD) on Stellar testnet · [deploy transaction](https://stellar.expert/explorer/testnet/tx/87e9246e13b49abec38e28f92a1beeac1c86cbd36d3ec9d54d3fefbc57c49fb9) |
 | **Video** | [90-second demo](https://cdn.jsdelivr.net/gh/Abidkenzoe/pastithr@71442b77283832fc69e0ee6c6b693377d1181aa6/demo/pastithr-demo.mp4), English captions |
 | **Proof** | 21/21 contract tests · 10/10 web/calculator tests · every demo transaction in [demo/README.md](demo/README.md) |
