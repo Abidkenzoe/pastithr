@@ -22,15 +22,19 @@ official stellar/stellar-cli releases; verify the published checksums.
 ```sh
 cargo test                 # calendar, rules and contract tests
 stellar contract build     # WASM in target/wasm32v1-none/release/
-node web/serve.mjs         # live read-only status page, http://localhost:8787
+node web/serve.mjs         # static preview of docs/, http://localhost:8787
+node --test web/thr.test.mjs  # calculator/XDR tests, pinned to the Rust tables
 ```
 
-The web page needs stock Node 20+ and nothing else — no dependencies, no
-build, no secrets. It is live, not a snapshot: every load simulates the
-contract's public `status(vault_id)` view (unsigned envelope, empty
-signature list) against the official testnet RPC, and shows an honest
-error instead of stale numbers if the RPC is unreachable. Never add a
-baked-in balance or a signing path to it.
+The page in `docs/` is static and GitHub Pages-ready (publish from the
+`docs/` folder); it needs no server, dependencies, build or secrets.
+It is live, not a snapshot: the browser itself simulates the contract's
+public `status(vault_id)` view (unsigned envelope, empty signature
+list) against the official testnet RPC, which sends CORS headers, and
+shows an honest error instead of stale numbers if the RPC is
+unreachable. Never add a baked-in balance or a signing path to it.
+`docs/thr.js` mirrors the contract formula for the rupiah calculator;
+keep it pinned to the Rust tables via `web/thr.test.mjs`.
 
 On a small machine, `CARGO_BUILD_JOBS=2 cargo test` keeps memory sane.
 
@@ -40,9 +44,11 @@ On a small machine, `CARGO_BUILD_JOBS=2 cargo test` keeps memory sane.
 - `contracts/thr-vault/src/calendar.rs` — pure calendar math
 - `contracts/thr-vault/src/rules.rs` — Permenaker 6/2016 amounts
 - `contracts/thr-vault/src/test.rs` — host tests with a real asset contract
-- `web/serve.mjs` — status page server + read-only RPC simulation
-- `web/xdr.mjs` — the minimal Stellar XDR slice that simulation needs
-- `web/public/` — the page itself; `transactions.js` mirrors demo/README.md
+- `docs/` — the static live page + THR calculator (GitHub Pages source)
+- `docs/xdr.js` — the minimal Stellar XDR slice the simulation needs
+- `docs/thr.js` — the contract formula mirrored for the calculator
+- `docs/transactions.js` — mirrors demo/README.md
+- `web/serve.mjs` — local static preview only; `web/thr.test.mjs` — web tests
 - `demo/README.md` — deployed contract, every demo transaction, final state
 - `demo/pastithr-demo.mp4` — 90-second captioned demo video, with
   `demo/pastithr-demo-captions.txt` as its script

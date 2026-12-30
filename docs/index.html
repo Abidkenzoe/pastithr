@@ -21,6 +21,11 @@
       the year. The contract computes what the law owes, the worker can verify the
       balance at any moment, and <strong>there is no admin and no clawback</strong>:
       money in a vault can only ever leave to its worker.</p>
+      <p class="hero-cta">
+        <a href="#calculator">Run your own THR numbers</a>
+        <a href="#vaults-h">See the live vaults</a>
+        <a href="https://github.com/Abidkenzoe/pastithr">Read the code</a>
+      </p>
     </div>
     <aside class="chain-card" aria-label="Live chain status">
       <p class="chain-head"><span class="dot" id="live-dot"></span><span id="live-label">Reading the chain…</span></p>
@@ -29,9 +34,10 @@
         <dd class="mono break"><a id="contract-link" href="https://lab.stellar.org/r/testnet/contract/CA54DRCZMREJCZBLKV5HAWEUAJPRJP2PY4WG6XPCMLISGH4MZN34YUDD">CA54DRCZMREJCZBLKV5HAWEUAJPRJP2PY4WG6XPCMLISGH4MZN34YUDD</a></dd>
         <dt>Ledger</dt><dd id="ledger">—</dd>
         <dt>Read how</dt>
-        <dd>Unsigned <span class="mono">simulateTransaction</span> of the public
-        <span class="mono">status(vault_id)</span> view, against the official testnet RPC.
-        No wallet, no key, nothing submitted.</dd>
+        <dd>Your browser simulates the public
+        <span class="mono">status(vault_id)</span> view against the official
+        testnet RPC, unsigned. No wallet, no key, no server of ours,
+        nothing submitted.</dd>
       </dl>
       <button id="refresh" type="button">Re-read the chain</button>
     </aside>
@@ -50,6 +56,49 @@
       relative to the demo day, not taken from a religious calendar.</p>
     </div>
     <div id="vaults" class="vaults"><p class="muted">Simulating <span class="mono">status(0…2)</span> on testnet…</p></div>
+  </section>
+
+  <section aria-labelledby="calculator">
+    <div class="section-head">
+      <h2 id="calculator">What would your THR be?</h2>
+      <p>The contract's own formula, in rupiah, running in your browser.
+      Nothing you type leaves this page. Change the dates and watch the
+      entitlement, the H-7 claim date, the late fine and the monthly
+      set-aside plan move — including what happens if employment ends
+      just before the holiday, where PKWTT and PKWT part ways.</p>
+    </div>
+    <div class="calc">
+      <form class="calc-form" id="calc-form">
+        <label>Monthly wage (Rp)
+          <input id="calc-wage" type="number" min="0" step="50000" value="6000000" inputmode="numeric">
+        </label>
+        <label>Service started
+          <input id="calc-start" type="date" value="2026-09-20">
+        </label>
+        <label>Holiday
+          <select id="calc-holiday-kind">
+            <option>Idul Fitri</option>
+            <option>Natal (Christmas)</option>
+            <option>Nyepi</option>
+            <option>Waisak</option>
+            <option>Imlek</option>
+          </select>
+        </label>
+        <label>Holiday date
+          <input id="calc-holiday" type="date" value="2027-03-20">
+        </label>
+        <label>Employment kind
+          <select id="calc-kind">
+            <option value="PKWTT">PKWTT (permanent)</option>
+            <option value="PKWT">PKWT (fixed-term)</option>
+          </select>
+        </label>
+        <label>Employment ends (optional)
+          <input id="calc-termination" type="date" value="">
+        </label>
+      </form>
+      <div class="calc-result" id="calc-result" aria-live="polite"></div>
+    </div>
   </section>
 
   <section aria-labelledby="law-h">

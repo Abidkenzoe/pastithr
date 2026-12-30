@@ -7,7 +7,9 @@
 // envelope, and decoding the SCVal that comes back. Both are specified
 // in the Stellar XDR definitions (Stellar-transaction.x,
 // Stellar-contract.x); this file implements exactly those shapes, so
-// the page runs on a stock Node with zero dependencies.
+// the page runs in any browser with zero dependencies — the official
+// testnet RPC sends CORS headers, so no server of ours sits between
+// the reader and the chain.
 //
 // Nothing here can sign. There is no key material anywhere in this
 // project, and the envelope below carries an empty signature list.
@@ -24,12 +26,12 @@ function base32Decode(text) {
     bits += 5;
     if (bits >= 8) { out.push((value >>> (bits - 8)) & 0xff); bits -= 8; }
   }
-  return Buffer.from(out);
+  return Uint8Array.from(out);
 }
 
-function base32Encode(buf) {
+function base32Encode(bytes) {
   let bits = 0, value = 0, out = "";
-  for (const byte of buf) {
+  for (const byte of bytes) {
     value = (value << 8) | byte;
     bits += 8;
     while (bits >= 5) { out += BASE32[(value >>> (bits - 5)) & 31]; bits -= 5; }
@@ -39,9 +41,9 @@ function base32Encode(buf) {
 }
 
 // CRC-16/XModem, the strkey checksum.
-function crc16(buf) {
+function crc16(bytes) {
   let crc = 0;
-  for (const byte of buf) {
+  for (const byte of bytes) {
     crc ^= byte << 8;
     for (let i = 0; i < 8; i++)
       crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
@@ -52,32 +54,66 @@ function crc16(buf) {
 export function decodeStrkey(text) {
   const raw = base32Decode(text);
   const body = raw.subarray(0, -2);
-  if (crc16(body) !== raw.readUInt16LE(raw.length - 2))
+  const checksum = raw[raw.length - 2] | (raw[raw.length - 1] << 8);
+  if (crc16(body) !== checksum)
     throw new Error(`strkey checksum mismatch: ${text}`);
   return { version: body[0], payload: body.subarray(1) };
 }
 
 export function encodeStrkey(version, payload) {
-  const body = Buffer.concat([Buffer.from([version]), payload]);
-  const tail = Buffer.alloc(2);
-  tail.writeUInt16LE(crc16(body));
-  return base32Encode(Buffer.concat([body, tail]));
+  const body = concat([Uint8Array.of(version), payload]);
+  const sum = crc16(body);
+  return base32Encode(concat([body, Uint8Array.of(sum & 0xff, sum >> 8)]));
+}
+
+function concat(parts) {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let offset = 0;
+  for (const part of parts) { out.set(part, offset); offset += part.length; }
+  return out;
+}
+
+function toBase64(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+function fromBase64(text) {
+  const binary = atob(text);
+  return Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
 }
 
 // --- encoding ---------------------------------------------------------
 
-const i32 = (n) => { const b = Buffer.alloc(4); b.writeInt32BE(n); return b; };
-const u32 = (n) => { const b = Buffer.alloc(4); b.writeUInt32BE(n); return b; };
-const u64 = (n) => { const b = Buffer.alloc(8); b.writeBigUInt64BE(BigInt(n)); return b; };
-const i64 = (n) => { const b = Buffer.alloc(8); b.writeBigInt64BE(BigInt(n)); return b; };
-
-function xdrString(text) {
-  const bytes = Buffer.from(text);
-  const padding = Buffer.alloc((4 - (bytes.length % 4)) % 4);
-  return Buffer.concat([u32(bytes.length), bytes, padding]);
+function i32(n) {
+  const b = new Uint8Array(4);
+  new DataView(b.buffer).setInt32(0, n);
+  return b;
+}
+function u32(n) {
+  const b = new Uint8Array(4);
+  new DataView(b.buffer).setUint32(0, n);
+  return b;
+}
+function u64(n) {
+  const b = new Uint8Array(8);
+  new DataView(b.buffer).setBigUint64(0, BigInt(n));
+  return b;
+}
+function i64(n) {
+  const b = new Uint8Array(8);
+  new DataView(b.buffer).setBigInt64(0, BigInt(n));
+  return b;
 }
 
-export const scvU64 = (n) => Buffer.concat([i32(5), u64(n)]); // SCV_U64
+function xdrString(text) {
+  const bytes = new TextEncoder().encode(text);
+  const padding = new Uint8Array((4 - (bytes.length % 4)) % 4);
+  return concat([u32(bytes.length), bytes, padding]);
+}
+
+export const scvU64 = (n) => concat([i32(5), u64(n)]); // SCV_U64
 
 /**
  * An unsigned TransactionEnvelope invoking `functionName(args)` on a
@@ -88,19 +124,19 @@ export const scvU64 = (n) => Buffer.concat([i32(5), u64(n)]); // SCV_U64
 export function invokeEnvelope({ sourceAccount, contractId, functionName, args = [] }) {
   const source = decodeStrkey(sourceAccount).payload;
   const contract = decodeStrkey(contractId).payload;
-  const invoke = Buffer.concat([
+  const invoke = concat([
     i32(0),            // HOST_FUNCTION_TYPE_INVOKE_CONTRACT
     i32(1), contract,  // SC_ADDRESS_TYPE_CONTRACT + hash
     xdrString(functionName),
     u32(args.length), ...args,
   ]);
-  const operation = Buffer.concat([
+  const operation = concat([
     u32(0),            // no operation source account
     i32(24),           // INVOKE_HOST_FUNCTION
     invoke,
     u32(0),            // no auth entries: a view needs nobody's permission
   ]);
-  const transaction = Buffer.concat([
+  const transaction = concat([
     i32(0), source,    // MuxedAccount: KEY_TYPE_ED25519
     u32(100),          // fee (irrelevant to a simulation)
     i64(0),            // sequence number
@@ -109,23 +145,27 @@ export function invokeEnvelope({ sourceAccount, contractId, functionName, args =
     u32(1), operation,
     i32(0),            // transaction ext
   ]);
-  return Buffer.concat([i32(2), transaction, u32(0)]).toString("base64");
+  return toBase64(concat([i32(2), transaction, u32(0)]));
 }
 
 // --- decoding ---------------------------------------------------------
 
 class Reader {
-  constructor(buf) { this.buf = buf; this.offset = 0; }
-  take(n) { const v = this.buf.subarray(this.offset, this.offset + n); this.offset += n; return v; }
-  i32() { return this.take(4).readInt32BE(); }
-  u32() { return this.take(4).readUInt32BE(); }
-  u64() { return this.take(8).readBigUInt64BE(); }
-  i64() { return this.take(8).readBigInt64BE(); }
+  constructor(bytes) {
+    this.bytes = bytes;
+    this.view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    this.offset = 0;
+  }
+  take(n) { const v = this.bytes.subarray(this.offset, this.offset + n); this.offset += n; return v; }
+  i32() { const v = this.view.getInt32(this.offset); this.offset += 4; return v; }
+  u32() { const v = this.view.getUint32(this.offset); this.offset += 4; return v; }
+  u64() { const v = this.view.getBigUint64(this.offset); this.offset += 8; return v; }
+  i64() { const v = this.view.getBigInt64(this.offset); this.offset += 8; return v; }
   string() {
     const n = this.u32();
     const bytes = this.take(n);
     this.take((4 - (n % 4)) % 4);
-    return bytes.toString();
+    return new TextDecoder().decode(bytes);
   }
 }
 
@@ -147,7 +187,10 @@ function readScVal(r) {
     case 10: return (r.i64() << 64n) | r.u64(); // i128
     case 13: { const n = r.u32(); const b = r.take(n); r.take((4 - (n % 4)) % 4); return b; }
     case 14: case 15: return r.string();       // string, symbol
-    case 16: return r.u32() ? Array.from({ length: r.u32() }, () => readScVal(r)) : [];
+    case 16: {
+      if (!r.u32()) return [];
+      return Array.from({ length: r.u32() }, () => readScVal(r));
+    }
     case 17: {
       if (!r.u32()) return {};
       const map = {};
@@ -166,9 +209,10 @@ function readScVal(r) {
 }
 
 export function decodeScVal(base64) {
-  const reader = new Reader(Buffer.from(base64, "base64"));
+  const bytes = fromBase64(base64);
+  const reader = new Reader(bytes);
   const value = readScVal(reader);
-  if (reader.offset !== reader.buf.length)
+  if (reader.offset !== bytes.length)
     throw new Error("trailing bytes after SCVal");
   return value;
 }
